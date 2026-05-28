@@ -1,0 +1,32 @@
+name: Sync to Hugging Face Spaces
+
+on:
+  push:
+    branches: [main]
+  # Allows manual runs from the GitHub Actions tab
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Push to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          # Configure Git identities
+          git config --global user.email "actions@github.com"
+          git config --global user.name "GitHub Actions"
+          
+          # Add the Hugging Face Space repository as a remote endpoint
+          # Change USERNAME and SPACE_NAME to match your target layout
+          git remote add space https://root:$HF_TOKEN@huggingface.co/spaces/boules123/demo2
+          
+          # Force push code modifications directly into production hosting
+          git push --force space main
